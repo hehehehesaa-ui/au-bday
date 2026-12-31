@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday Sayang</title>
+<meta name="claude:search" content="A pixel art birthday greeting in Indonesian with a cozy little house, two characters, a clickable vinyl record player for music and a love mailbox that opens a letter.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff3c4;--paper:#fffbe6;--ink:#1f2a5a;--rose:#e8c65a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141c42;--paper:#222d60;--ink:#fff0b8;--rose:#6f7fc4}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141c42;--paper:#222d60;--ink:#fff0b8;--rose:#6f7fc4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pixelify Sans',ui-monospace,monospace;text-align:center}
+main{max-width:760px;margin:auto;padding:20px 12px}
+h1{font-size:clamp(1.8rem,7vw,3.2rem);margin:0 0 14px;text-shadow:3px 3px 0 var(--rose)}
+.scene{position:relative;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--rose);line-height:0}
+canvas{width:100%;image-rendering:pixelated}
+.hot{position:absolute;background:none;border:2px dashed transparent;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:#fff6e6;outline:2px solid #1f2a5a}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.btn{font:inherit;font-size:1rem;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--rose);padding:10px 14px;cursor:pointer}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+#status{min-height:1.4em}
+.no{font-size:.85rem;text-align:center;opacity:.75}
+#notes span{position:absolute;left:62%;top:47%;font-size:clamp(14px,4vw,28px);line-height:1;opacity:0;pointer-events:none;animation:naik 2.4s linear infinite}
+#notes span:nth-child(2){left:69%;animation-delay:.8s}
+#notes span:nth-child(3){left:74%;animation-delay:1.6s}
+@keyframes naik{20%{opacity:1}100%{opacity:0;transform:translateY(-220%) rotate(15deg)}}
+dialog{width:min(92vw,440px);max-height:85vh;background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:8px 8px 0 var(--rose);padding:22px;text-align:left;font:1.05rem/1.6 'Pixelify Sans',monospace}
+dialog::backdrop{background:#141c42bb}
+</style>
+</head>
+<body>
+<main>
+<h1>Happy Birthday Sayang</h1>
+<div class="scene">
+<canvas id="c" width="240" height="180" role="img" aria-label="Rumah pixel art dengan teras, dua perempuan merayakan ulang tahun, dua anak anjing, seekor kucing, pemutar vinyl, dan kotak surat cinta"></canvas>
+<div id="notes" aria-hidden="true" hidden><span>🎶</span><span>🎶</span><span>🎶</span></div>
+<button class="hot" id="vinyl" aria-label="Putar atau jeda lagu" style="left:61%;top:58%;width:18%;height:20%"></button>
+<button class="hot" id="mail" aria-label="Buka surat cinta" style="left:84%;top:61%;width:14%;height:32%"></button>
+</div>
+<div class="btns">
+<button class="btn" id="play">click me first!</button>
+<button class="btn" id="open">then me :b</button>
+</div>
+<input type="file" id="file" accept="audio/*" hidden>
+</main>
+
+<dialog id="letter">
+<div class="page">
+<p>Sayangku selamat ulang tahun,</p>
+<p>i want to take the time to appreciate and celebrate everything that makes you who you are. im forever thankful that you were born. you bring shooo much joy into this world :> especially into my life.</p>
+<p>may you always receive the kind of love you deserve from the people around you sayang. i hope you're always blessed with good health and happiness.</p>
+<p class="no"> 1/3</p>
+<button class="btn next">next</button>
+</div>
+<div class="page" hidden>
+<p> the past few years havent always been easy ya sayang.. tapi aku bangga sama pacarku for making it thru everything and getting where you are today. i hope this year treats you better than before.</p>
+<p>i hope you get to accomplish every goal youve set for yourself sayang</p>
+<p>sayangku im so grateful that you came into my life and became such an important part of it, makasih udah selalu bareng aku.</p>
+<p class="no">2/3</p>
+<button class="btn prev">back</button> <button class="btn next">next</button>
+</div>
+<div class="page" hidden>
+<p>i love all of you :D jadi aku harap you never feel like you have to hide parts of yourself from me. you dont have to pretend to be okay when youre not, or be a certain version of yourself just to be loved, because i love every version of you</p>
+<p>i hope you always allow yourself to be honest about who you are and feel whatever youre feeling without thinking that any of it is wrong.</p>
+<p>sekali lagi selamat ulang tahun aura sayang. ill always wish you all the good things life has to offer. bahagia dan sehat selalu sayang. (anyway, your other gifts are on their way!!!)</p>
+<p>Lots of love,<br>gegeeee</p>
+<p class="no">3/3</p>
+<form method="dialog"><button type="button" class="btn prev">back</button> <button class="btn">close letter</button></form>
+</div>
+</dialog>
+
+<script>
+const x=document.getElementById('c').getContext('2d');
+const $=id=>document.getElementById(id);
+const r=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+const INK='#6b4030',CREAM='#fff0d6',PINK='#f2a7b8',SKIN='#ffd3b5';
+let playing=false,t=0,spin=0,lid=false;
+
+function heart(a,b,c){r(c,a,b,2,2);r(c,a+3,b,2,2);r(c,a,b+1,5,2);r(c,a+1,b+3,3,1);r(c,a+2,b+4,1,1)}
+
+// mata melengkung ^ ^, senyum lebar, pipi merona
+function eye(a,b){r(INK,a,b+1,1,1);r(INK,a+1,b,1,1);r(INK,a+2,b+1,1,1)}
+function smile(a,b){r(INK,a,b,5,1);r('#c65b6c',a+1,b+1,3,2);r('#ff9fae',a+2,b+2,1,1)}
+
+const NAVY='#1f2a5a',BUTTER='#fff0b8';
+// jendela / pintu lengkung
+function arch(a,b,w,h,c){r(c,a+4,b,w-8,2);r(c,a+2,b+2,w-4,2);r(c,a+1,b+4,w-2,3);r(c,a,b+7,w,h-7)}
+// atap genteng landai
+function roof(a,b,w){for(let i=0;i<4;i++){const n=i*4;r(i%2?'#1f2a5a':'#34427c',a+8-n/2,b+i*3,w-16+n,3)}for(let i=a+4;i<a+w-6;i+=7)r('#5565a3',i,b+10,3,2)}
+function house(){
+  r('#9fdcf7',0,0,240,180);
+  // matahari
+  r('#ffd84d',207,9,16,24);r('#ffd84d',203,13,24,16);r('#fff19a',209,15,8,6);
+  [[213,2,3,4],[213,36,3,4],[195,20,5,3],[230,20,5,3],[199,6,3,3],[228,6,3,3],[199,33,3,3],[228,33,3,3]].forEach(v=>r('#ffd84d',...v));
+  [[8,18],[160,14]].forEach(([a,b])=>{r('#fff',a,b,28,7);r('#fff',a+6,b-4,14,4)});
+  r('#a9cf7c',0,138,240,42);
+  // menara kiri dan bangunan utama
+  r(NAVY,39,39,58,97);r(BUTTER,41,41,54,94);roof(35,30,66);
+  r(NAVY,39,70,162,66);r(BUTTER,41,72,158,63);r(BUTTER,41,70,54,4);roof(91,61,114);
+  arch(57,48,22,24,NAVY);arch(60,51,16,19,'#bfe6ff');r(NAVY,67,51,2,19);r('#c96f4a',54,72,28,4);
+  [60,66,72].forEach(a=>{r('#e8559a',a,69,4,3)});
+  arch(105,88,32,47,NAVY);arch(108,91,26,44,'#34427c');r(NAVY,120,94,1,41);r(BUTTER,125,116,3,3);heart(118,101,BUTTER);
+  [53,163].forEach(a=>{arch(a,90,24,26,NAVY);arch(a+3,93,18,21,'#ffe6a3');r(NAVY,a+11,93,2,21);r('#34427c',a-5,94,5,21);r('#34427c',a+24,94,5,21);r('#c96f4a',a-2,116,28,4)});
+  // bugenvil
+  for(let i=0;i<34;i++)r(i%3?'#e8559a':'#5f9a5a',184+(i*7)%16,73+(i*11)%40,4,3);
+  // teras ubin
+  r('#e9dcae',34,135,172,9);for(let a=34;a<206;a+=12)r(NAVY,a,135,1,9);r(NAVY,34,144,172,3);
+  r('#f4e6b0',108,147,26,33);
+  // bunga di halaman
+  [[5,146],[42,170],[10,174],[125,173],[160,174],[197,160],[193,174],[232,162],[4,160],[157,148]].forEach(([a,b],i)=>{
+    const c=['#fff','#e8559a','#ffd84d','#6f7fe0'][i%4];
+    r('#4f8a4a',a+2,b+3,1,5);r(c,a+1,b,3,5);r(c,a,b+1,5,3);r('#f29f3d',a+2,b+2,1,1);
+  });
+}
+
+function record(){
+  r(INK,151,122,3,13);r(INK,179,122,3,13);
+  r('#8a5443',147,112,40,13);r('#c08a65',149,109,36,5);
+  // piringan: kilau dan label berputar saat lagu diputar
+  for(let y=-7;y<=7;y++){const w=Math.round(14*Math.sqrt(1-y*y/56));r('#241a1e',163-w,105+y,w*2,1)}
+  [[10,5],[7,3]].forEach(([p,q])=>{for(let k=0;k<2;k++)for(let j=0;j<4;j++){const g=spin+k*Math.PI+j*.16;r('#8d829c',Math.round(163+Math.cos(g)*p),Math.round(105+Math.sin(g)*q),2,1)}});
+  r(PINK,159,103,8,5);r(CREAM,Math.round(162+Math.cos(spin)*3),Math.round(105+Math.sin(spin)*2),2,1);
+  r('#ddd0c0',183,99,2,8);r('#ddd0c0',174,106,10,1);
+}
+
+// perempuan 1: lebih tinggi, rambut burgundy di bawah bahu, membawa kue
+function girlCake(){
+  const H='#7e2439';
+  r(H,56,101,22,30);r(H,54,120,26,11);
+  r(SKIN,60,106,14,14);r(H,59,103,16,6);r(H,59,109,3,6);
+  eye(62,111);eye(69,111);smile(65,115);r('#f58ca0',60,115,3,2);r('#f58ca0',71,115,3,2);
+  r('#e98ba0',61,121,12,17);r('#e98ba0',58,137,18,18);
+  r(SKIN,62,155,4,10);r(SKIN,69,155,4,10);r(INK,61,165,6,4);r(INK,68,165,6,4);
+  r(CREAM,57,133,20,10);r(PINK,57,133,20,3);r('#c65b6c',61,133,2,5);r('#c65b6c',71,133,2,4);r('#a86b4f',55,143,24,2);
+  [61,66,72].forEach((a,i)=>{r('#8ec5d6',a,128,2,5);r((t+i)%2?'#ffb347':'#ffe066',a,125,2,3)});
+  r(SKIN,55,139,5,5);r(SKIN,74,139,5,5);
+}
+
+// perempuan 2: lebih pendek, rambut hitam panjang, topi ulang tahun
+function girlHat(){
+  const H='#241a1e';
+  r(H,86,107,22,38);
+  r(SKIN,90,111,14,14);r(H,89,108,16,6);r(H,89,114,3,6);
+  eye(92,116);eye(99,116);smile(95,120);r('#f58ca0',90,119,3,2);r('#f58ca0',101,119,3,2);
+  for(let i=0;i<6;i++)r(i%2?CREAM:'#8ec5d6',96-i,96+i*2,2+i*2,2);
+  r('#ffe066',95,93,4,4);
+  r('#f6c97f',91,126,12,16);r('#f6c97f',89,140,16,15);
+  r(SKIN,87,128,4,13);r(SKIN,103,128,4,13);
+  r(SKIN,92,155,4,10);r(SKIN,99,155,4,10);r(INK,91,165,6,4);r(INK,98,165,6,4);
+}
+
+function mailbox(){
+  r('#8a5443',218,140,5,32);
+  r(INK,205,118,30,24);r('#e06f88',207,120,26,20);r('#f08ba0',209,116,22,4);
+  if(lid){
+    r(INK,209,122,22,16);r(CREAM,212,117,16,15);r(INK,212,117,16,1);heart(218,121,'#e06f88');
+    r(INK,205,137,30,14);r('#f08ba0',207,139,26,10);heart(218,141,CREAM);
+  }else{r(INK,212,125,16,2);heart(218,130,CREAM)}
+  r(INK,233,108,2,18);r('#ffd978',226,108,7,6);
+}
+
+function puppy(a,b,c,d){
+  r(d,a+15,b+8-(t%2)*2,3,5);
+  r(c,a+1,b+9,15,9);r(c,a+1,b,13,12);r(d,a-1,b+1,4,8);r(d,a+12,b+1,4,8);
+  eye(a+3,b+4);eye(a+8,b+4);r(INK,a+6,b+7,3,2);r('#ff8fa3',a+6,b+9,3,3);
+  [2,11].forEach(i=>r(d,a+i,b+17,4,3));
+}
+function cat(a,b){
+  const C='#f3a55c',D='#c9763a';
+  r(D,a+15,b+14,6,3);r(D,a+19,b+7-(t%2)*2,3,9);
+  r(C,a+2,b+10,14,11);r(C,a+1,b+2,15,11);
+  [1,12].forEach(i=>{r(C,a+i,b,4,2);r(C,a+i+1,b-2,2,2)});
+  eye(a+3,b+6);eye(a+11,b+6);r('#c65b6c',a+8,b+8,2,1);r(INK,a+7,b+10,4,1);
+  [-3,16].forEach(i=>{r(INK,a+i,b+8,4,1);r(INK,a+i,b+11,4,1)});
+  r(CREAM,a+6,b+14,6,7);
+}
+function draw(){house();record();girlCake();girlHat();mailbox();puppy(20,151,'#e9b87a','#a86b4f');puppy(137,155,'#fff6e6','#c08a65');cat(173,149)}
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{t++;draw()},350);
+
+let audio=new Audio(),missing=false;
+function hook(a){
+  a.loop=true;
+  a.onplay=()=>{playing=true;$('notes').hidden=false;$('play').textContent='pause song';draw()};
+  a.onpause=()=>{playing=false;$('notes').hidden=true;$('play').textContent='click me first!';draw()};
+}
+function start(){audio.play().catch(()=>{missing=true})}
+hook(audio);
+audio.onerror=()=>{missing=true};
+audio.src='song1.mp3';
+function toggle(){
+  if(missing)$('file').click();
+  else if(audio.paused)start();
+  else audio.pause();
+}
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  audio.pause();audio.onerror=null;
+  audio.src=URL.createObjectURL(f);missing=false;start();
+};
+$('vinyl').onclick=$('play').onclick=toggle;
+setInterval(()=>{if(playing){spin+=.45;draw()}},90);
+// tutup kotak surat terbuka dulu, baru suratnya muncul
+$('mail').onclick=$('open').onclick=()=>{
+  if(lid)return;
+  lid=true;draw();
+  setTimeout(()=>$('letter').showModal(),600);
+};
+const pages=document.querySelectorAll('.page');
+function page(n){pages.forEach((p,i)=>p.hidden=i!==n);$('letter').scrollTop=0}
+pages.forEach((p,i)=>p.querySelectorAll('.next,.prev').forEach(b=>b.onclick=()=>page(b.classList.contains('next')?i+1:i-1)));
+$('letter').onclose=()=>{page(0);lid=false;draw()};
+</script>
+</body>
+</html>
